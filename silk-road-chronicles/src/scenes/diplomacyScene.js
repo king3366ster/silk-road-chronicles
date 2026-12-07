@@ -39,8 +39,8 @@ function _renderDiplomacy(game) {
 }
 
 function _renderOverview(game, x, y, w, h) {
-  game.ui.createText(x, y, '🌍 六大帝国关系', { fontSize: 14, fill: 0xFFD700, bold: true }); y += 25;
-  const colors = { han: 0xDC143C, xiongnu: 0x8B4513, kushan: 0xDAA520, parthia: 0x9B59B6, rome: 0x3498DB, sassanid: 0x8B008B };
+  game.ui.createText(x, y, '🌍 六大势力关系', { fontSize: 14, fill: 0xFFD700, bold: true }); y += 25;
+  const colors = { han: 0xDC143C, xiongnu: 0x8B4513, kushan: 0xDAA520, parthia: 0x9B59B6, rome: 0x3498DB, xiqiang: 0x7D6608 };
 
   Object.entries(INFLUENCE_ZONES || {}).forEach(([id, zone]) => {
     const rel = state.majorPowerRelations[id] || 50;
@@ -73,8 +73,8 @@ function _renderTribute(game, x, y, w, h) {
   y += 25;
 
   // Tribute to major powers
-  game.ui.createText(x, y, '【向六大帝国进贡】', { fontSize: 13, fill: 0xFFD700, bold: true }); y += 22;
-  const colors = { han: 0xDC143C, xiongnu: 0x8B4513, kushan: 0xDAA520, parthia: 0x9B59B6, rome: 0x3498DB, sassanid: 0x8B008B };
+  game.ui.createText(x, y, '【向六大势力进贡】', { fontSize: 13, fill: 0xFFD700, bold: true }); y += 22;
+  const colors = { han: 0xDC143C, xiongnu: 0x8B4513, kushan: 0xDAA520, parthia: 0x9B59B6, rome: 0x3498DB, xiqiang: 0x7D6608 };
 
   const majorTribute = SLAVE_TRIBUTE && SLAVE_TRIBUTE.majorPower ? SLAVE_TRIBUTE.majorPower : {};
   Object.entries(majorTribute).forEach(([powerId, info]) => {
@@ -106,7 +106,7 @@ function _renderTribute(game, x, y, w, h) {
   // Tribute to city-states
   y += 5;
   game.ui.createText(x, y, '【向城邦赠送奴隶】', { fontSize: 13, fill: 0xFFD700, bold: true }); y += 22;
-  const cityStates = { amazons: '阿玛宗', xiliang: '西梁女国', kucha: '龟兹', kashgar: '疏勒', soche: '粟特' };
+  const cityStates = { amazons: '阿玛宗', xiliang: '西梁女国', supi: '苏毗女国', kucha: '龟兹', kashgar: '疏勒' };
   const cityTribute = SLAVE_TRIBUTE && SLAVE_TRIBUTE.cityState ? SLAVE_TRIBUTE.cityState : {};
   Object.entries(cityStates).forEach(([csId, csName]) => {
     const info = cityTribute[csId] || cityTribute.default || { bestGift: [], desc: '' };

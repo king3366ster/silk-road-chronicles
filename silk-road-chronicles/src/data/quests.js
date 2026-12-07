@@ -32,12 +32,12 @@ export const MAIN_STORY = [
   },
   {
     id: 'main_002',
-    title: '楼兰密谋',
-    description: '楼兰朝堂之上暗流涌动，一场针对公主的阴谋正在酝酿。你必须帮助月牙儿公主揭露这个阴谋，赢得楼兰的信任。',
+    title: '鄯善密谋（楼兰旧城）',
+    description: '鄯善（原楼兰）朝堂之上暗流涌动，一场针对公主的阴谋正在酝酿。你必须帮助月牙儿公主揭露这个阴谋，赢得鄯善的信任。',
     chapter: 1,
     phase: 'politics',
     objectives: [
-      { id: 'obj_1', text: '调查楼兰城中的可疑人物', type: 'investigate', target: 'loulan_city' },
+      { id: 'obj_1', text: '调查鄯善城中的可疑人物', type: 'investigate', target: 'shanshan_city' },
       { id: 'obj_2', text: '收集三份密信证据', type: 'collect', target: 'secret_letters', value: 3 },
       { id: 'obj_3', text: '在朝堂上揭露阴谋', type: 'dialogue_choice', target: 'court_scene' }
     ],
@@ -189,10 +189,10 @@ export const MAIN_STORY = [
 export const SIDE_QUESTS = [
   {
     id: 'side_001', title: '失落的商队', type: 'trade',
-    description: '一支粟特商队在沙漠中失踪了，帮助他们找到回家的路。',
-    nation: 'soche', difficulty: 1,
+    description: '一支青鸾商队在沙漠中失踪了，帮助他们找到回家的路。',
+    nation: 'qingluan', difficulty: 1,
     objectives: [{ text: '在沙漠中找到失踪的商队', type: 'mission' }],
-    rewards: { gold: 200, relation: { soche: 10 } }
+    rewards: { gold: 200, relation: { qingluan: 10 } }
   },
   {
     id: 'side_002', title: '龟兹乐谱', type: 'culture',
@@ -231,8 +231,8 @@ export const SIDE_QUESTS = [
   },
   {
     id: 'side_007', title: '丝路护卫', type: 'trade',
-    description: '护送一支重要商队从楼兰到疏勒。',
-    nation: 'loulan', difficulty: 2,
+    description: '护送一支重要商队从鄯善（原楼兰）到疏勒。',
+    nation: 'shanshan', difficulty: 2,
     objectives: [{ text: '安全护送商队', type: 'mission' }],
     rewards: { gold: 300, exp: 100 }
   },
@@ -241,7 +241,7 @@ export const SIDE_QUESTS = [
     description: '清剿骚扰丝路商队的沙漠盗匪。',
     nation: 'shanshan', difficulty: 3,
     objectives: [{ text: '消灭盗匪窝点', type: 'combat' }],
-    rewards: { gold: 400, relation: { shanshan: 15, loulan: 10 } }
+    rewards: { gold: 400, relation: { shanshan: 15, kroran: 10 } }
   },
   {
     id: 'side_009', title: '乌孙和亲', type: 'diplomacy',

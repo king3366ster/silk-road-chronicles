@@ -74,18 +74,18 @@ export const MAJOR_POWERS = {
     ],
     attitude: 'expansionist'
   },
-  sassanid: {
-    id: 'sassanid', name: '萨珊波斯', nameEn: 'Sassanid Empire',
-    description: '继安息而起的新波斯帝国，拜火教为国教。与罗马帝国争雄数百年，控制丝路西端。',
-    color: '#8B008B', emblem: '🔥',
-    influence: 65, military: 85, economy: 82, diplomacy: 60, culture: 88,
-    specialSkill: { name: '圣火不灭', desc: '拜火教信仰加成，重装骑兵冲锋' },
+  xiqiang: {
+    id: 'xiqiang', name: '西羌', nameEn: 'Western Qiang',
+    description: '青藏高原东缘的羌人部落联盟，多神崇拜，控扼昆仑通道，自东南向河西与昆仑东端渗透，与发羌、婼羌同源联动。',
+    color: '#7D6608', emblem: '🏔️',
+    influence: 55, military: 75, economy: 55, diplomacy: 50, culture: 60,
+    specialSkill: { name: '高原雄兵', desc: '高原作战加成，部落整合，山道通行' },
     historicalFigures: [
-      { name: '沙普尔一世', title: '万王之王', desc: '击败罗马皇帝的波斯雄主', gender: 'male', stats: { military: 92, economy: 78, diplomacy: 65, culture: 80, charisma: 82 } },
-      { name: '阿扎尔', title: '圣火女祭司', desc: '拜火教最高女祭司', gender: 'female', stats: { military: 35, economy: 60, diplomacy: 80, culture: 95, charisma: 90 } },
-      { name: '法拉', title: '丝路明珠', desc: '萨珊著名女商人', gender: 'female', stats: { military: 20, economy: 92, diplomacy: 88, culture: 78, charisma: 93 } },
-      { name: '巴赫拉姆', title: '猎狮王', desc: '以猎狮闻名的波斯勇士', gender: 'male', stats: { military: 90, economy: 55, diplomacy: 50, culture: 65, charisma: 78 } }
+      { name: '无弋爰剑', title: '羌豪', desc: '羌人部落联盟共主，率诸羌据河湟', gender: 'male', stats: { military: 85, economy: 60, diplomacy: 70, culture: 55, charisma: 75 } },
+      { name: '滇良', title: '烧当羌王', desc: '整合西羌诸部的雄主', gender: 'male', stats: { military: 88, economy: 55, diplomacy: 60, culture: 45, charisma: 78 } },
+      { name: '羌塘圣母', title: '大萨满', desc: '西羌万神崇拜的大祭司', gender: 'female', stats: { military: 30, economy: 55, diplomacy: 75, culture: 95, charisma: 88 } },
+      { name: '青稞娘子', title: '部落女商', desc: '以青稞酒与牦牛绒毯联通羌道贸易', gender: 'female', stats: { military: 25, economy: 90, diplomacy: 82, culture: 70, charisma: 85 } }
     ],
-    attitude: 'aggressive'
+    attitude: 'expansionist'
   }
 };

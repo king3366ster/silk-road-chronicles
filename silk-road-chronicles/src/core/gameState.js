@@ -12,6 +12,7 @@ import { GENERAL_SYSTEM, CITIZEN_TYPES, CITIZEN_JOBS, ALL_FEMALE_NATIONS,
 import { getCurrentPhase, canPerformAction, hasAbility,
   CITY_DEVELOPMENT, RECRUITMENT_COSTS, ABILITIES } from '../data/questSystem.js';
 import { TURN_SYSTEM, MONTHLY_SETTLEMENT, OFFICIAL_SYSTEM } from '../data/resourceSystem.js';
+import { checkTransformation, resolveTransformChoice, tryManualFenggui, getSocialType, getMaleRatio, getTransformOverview, inProtection } from '../data/transformations.js';
 
 export const state = {
   turn: 1, phase: 'menu', gamePhase: 'nation_select',
@@ -110,6 +111,14 @@ export const state = {
   difficulty: null,         // 当前难度 { level, bonus, desc }
   unlockedAbilities: [],    // 已解锁能力
 
+  // ===== STORY CANON: 社会制度转型 + 国家特产（story 正典接入）=====
+  socialType: '普通',            // 当前社会类型（父系/普通/母系/全女·可经六大转型改变）
+  nationMeta: { religion: '' },  // 所在国的制度/宗教元数据（来自 nations.js）
+  transformProtectionUntil: 0,   // 转型24个月保护期截止回合
+  transformLog: [],              // 转型历史
+  pendingTransform: null,        // 待决转型事件 {id, name, choices[]}
+  specialties: {},               // 特产库存 { shengshui: 2, ... }
+
   // Tribe relations
   tribeRelations: {},
   controlledCities: new Set(),
@@ -118,8 +127,8 @@ export const state = {
   alliances: [], tradeRoutes: [], ownedTerritories: new Set(),
   activeQuests: [], completedQuests: [], currentMainQuest: 'main_001',
   unlockedCG: new Set(),
-  // 6 Major Power Relations
-  majorPowerRelations: { han: 50, xiongnu: 30, kushan: 40, parthia: 35, rome: 20, sassanid: 25 },
+  // 6 Major Power Relations（story 六大势力：汉/匈奴/贵霜/帕提亚/罗马/西羌）
+  majorPowerRelations: { han: 50, xiongnu: 30, kushan: 40, parthia: 35, rome: 20, xiqiang: 25 },
 
   get totalArmy() {
     const a = this.army;
@@ -128,7 +137,7 @@ export const state = {
 
   // 当前等级数据
   get levelData() {
-    return getLevelData(this.player.currentNation || 'loulan', this.nationLevel);
+    return getLevelData(this.player.currentNation || 'shanshan', this.nationLevel);
   },
 
   // 每回合基础产出（受等级影响）
@@ -209,6 +218,13 @@ export const state = {
     this.nationType = getNationType(nationId);
     this.nationLevel = 1;
     this.difficulty = getDifficulty(nationId);
+
+    // story 正典：社会类型 + 宗教元数据（六大转型/圣女教判定依赖）
+    const meta = nationsData && nationsData[nationId];
+    this.socialType = meta ? meta.nationType : '普通';
+    this.nationMeta = { religion: meta ? meta.religion : '' };
+    this.transformProtectionUntil = 0;
+    this.pendingTransform = null;
 
     // Set starting position to nation capital
     if (nationsData && nationsData[nationId]) {
@@ -402,11 +418,43 @@ export const state = {
 
     // Check for triggered events
     const triggeredEvents = this.checkAndTriggerEvents();
-    const eventText = triggeredEvents.length > 0
+    let eventText = triggeredEvents.length > 0
       ? ` | 触发${triggeredEvents.length}个事件！`
       : '';
 
+    // story·六大社会转型（月概率判定·公民男比越界触发）
+    const pendingT = checkTransformation(this);
+    if (pendingT) {
+      this.pendingTransform = pendingT;
+      eventText += ` ⚠️【${pendingT.name}】事件触发！前往部落→社会转型抉择`;
+    }
+
     return { text: `第${this.turn}回合开始 | 发展指数:${balance.score} | 等级:${this.nationLevel}${eventText}`, balance, triggeredEvents };
+  },
+
+  // ===== STORY: 社会转型抉择（部落→社会转型面板调用）=====
+  resolveTransform(choiceKey) {
+    const r = resolveTransformChoice(this, choiceKey);
+    return r;
+  },
+
+  // story·凤归母巢主动触发（全女国·稳定≥70）
+  triggerFenggui() {
+    return tryManualFenggui(this);
+  },
+
+  // story·特产买卖（commerce 特产页调用）
+  buySpecialty(id, price) {
+    if (this.player.gold < price) return { success: false, msg: '金币不足！' };
+    this.player.gold -= price;
+    this.specialties[id] = (this.specialties[id] || 0) + 1;
+    return { success: true, msg: `购入特产×1（-${price}金）` };
+  },
+  sellSpecialty(id, price) {
+    if ((this.specialties[id] || 0) <= 0) return { success: false, msg: '无库存！' };
+    this.specialties[id]--;
+    this.player.gold += price;
+    return { success: true, msg: `售出特产×1（+${price}金）` };
   },
 
   _getNextGeneralName(gender) {

@@ -6,6 +6,7 @@ import { state } from '../core/gameState.js';
 import { NATIONS } from '../data/nations.js';
 import { TRIBES_FULL, GARRISONS, RESOURCE_TYPES, SLAVE_TYPES, SLAVE_MARKETS, SLAVE_ROLES, SLAVE_PREFERENCES, PLUNDER_RULES, RECRUIT_RULES, INFLUENCE_ZONES, UNIT_TYPES } from '../data/worldData.js';
 import { getAvailableQuests, generateTribeQuests, generateCapitalQuests, canAttackNation, getNextObjective, ABILITIES, GAME_PHASES, CITY_DEVELOPMENT, RECRUITMENT_COSTS } from '../data/questSystem.js';
+import { getTransformOverview, getSocialType, getMaleRatio, inProtection } from '../data/transformations.js';
 
 let _tab = 'tribes';
 let _nationFilter = 'all';
@@ -21,7 +22,7 @@ export function showTribe(game) {
 function _renderTribe(game) {
   game.ui.createPanel(20, 20, game.w - 40, game.h - 40, '🏕️ 部落与势力管理');
 
-  const tabs = ['tribes|部落总览', 'quests|📜任务', 'develop|城市发展', 'garrison|城邦守军', 'slaves|奴隶管理', 'trade|奴隶买卖', 'recruit|征兵招募', 'influence|六大帝国'];
+  const tabs = ['tribes|部落总览', 'quests|📜任务', 'develop|城市发展', 'garrison|城邦守军', 'slaves|奴隶管理', 'trade|奴隶买卖', 'recruit|征兵招募', 'influence|六大势力', 'transform|社会转型'];
   let tx = 40;
   tabs.forEach(t => {
     const [id, label] = t.split('|');
@@ -42,8 +43,79 @@ function _renderTribe(game) {
   else if (_tab === 'trade') _renderSlaveTrade(game, cx + 10, cy + 10, cw - 20, ch - 20);
   else if (_tab === 'recruit') _renderRecruit(game, cx + 10, cy + 10, cw - 20, ch - 20);
   else if (_tab === 'influence') _renderInfluence(game, cx + 10, cy + 10, cw - 20, ch - 20);
+  else if (_tab === 'transform') _renderTransform(game, cx + 10, cy + 10, cw - 20, ch - 20);
 
   game.ui.createButton(game.w / 2 - 60, game.h - 60, 120, 40, '返回地图', () => game._showMap());
+}
+
+// ===== 社会转型（story·六大转型·月概率·24月保护期）=====
+function _renderTransform(game, x, y, w, h) {
+  const social = getSocialType(state);
+  const ratio = getMaleRatio(state);
+  const protectedTurns = Math.max(0, state.transformProtectionUntil - state.turn);
+
+  game.ui.createText(x, y, '🔄 社会制度转型（story·六大转型）', { fontSize: 16, fill: 0xFFD700, bold: true }); y += 26;
+
+  // 当前状态
+  game.ui.createPanel(x, y, w - 20, 74, 0x201408);
+  const stColor = social === '父系' ? 0xE67E22 : social === '母系' ? 0x9B59B6 : social === '全女' ? 0xFF69B4 : 0xCCCCCC;
+  game.ui.createText(x + 10, y + 6, `当前社会类型: ${social}国   |   公民男比: ${(ratio * 100).toFixed(1)}%（阶段三起月概率判定·新手保护至第12月）`, { fontSize: 13, fill: stColor, bold: true });
+  game.ui.createText(x + 10, y + 28, `公民: 男${state.citizens.inventory.maleCitizen || 0}/女${(state.citizens.inventory.femaleCitizen || 0) + (state.citizens.inventory.femaleMerchant || 0)}   |   稳定(士气): ${state.army.morale}   |   国教: ${state.nationMeta.religion || '—'}`, { fontSize: 11, fill: 0xBBBBBB });
+  game.ui.createText(x + 10, y + 50, protectedTurns > 0
+    ? `🛡️ 转型保护期中（剩余${protectedTurns}月·禁逆向·story·24个月制度沉淀期）`
+    : '状态: 无保护期（转型后进入24个月制度沉淀期）', { fontSize: 11, fill: protectedTurns > 0 ? 0x50C878 : 0x888888 });
+  y += 84;
+
+  // 待决事件抉择
+  if (state.pendingTransform) {
+    const p = state.pendingTransform;
+    game.ui.createPanel(x, y, w - 20, 118, 0x3a1206);
+    game.ui.createText(x + 10, y + 6, `⚠️ 待决事件：${p.icon} ${p.name}（${p.from} → ${p.to}）当前男比 ${(p.ratio * 100).toFixed(1)}%`, { fontSize: 14, fill: 0xFF6B6B, bold: true });
+    game.ui.createText(x + 10, y + 28, p.desc, { fontSize: 11, fill: 0xFFD700 });
+    p.choices.forEach((c, i) => {
+      game.ui.createText(x + 10, y + 46 + i * 22, `${c.label} — ${c.desc}`, { fontSize: 11, fill: 0xE0D8C0 });
+      game.ui.createButton(x + w - 190, y + 42 + i * 22, 100, 22, '做出抉择', () => {
+        const r = state.resolveTransform(c.key);
+        game.ui.showToast(r.msg, 3000);
+        _renderTribe(game);
+      }, { color: 0x8B0000 });
+    });
+    y += 128;
+  } else if (social === '全女') {
+    game.ui.createPanel(x, y, w - 20, 56, 0x14202a);
+    game.ui.createText(x + 10, y + 6, '💧 凤归母巢（全女国主动事件·story 模式C特殊契机）', { fontSize: 12, fill: 0x5DADE2, bold: true });
+    game.ui.createText(x + 10, y + 26, '条件：稳定(士气)≥70。开放后释放男奴营≤50%转男公民，24月过渡期', { fontSize: 11, fill: 0x888888 });
+    game.ui.createButton(x + w - 190, y + 14, 110, 26, '提交开放议案', () => {
+      const r = state.triggerFenggui();
+      game.ui.showToast(r.msg, 3000);
+      _renderTribe(game);
+    }, { color: state.army.morale >= 70 ? 0x1B4F72 : 0x444444 });
+    y += 66;
+  }
+
+  // 六大转型总览
+  game.ui.createText(x, y, '【六大转型总览】', { fontSize: 13, fill: 0xD4A853, bold: true }); y += 20;
+  game.ui.createText(x, y, '转型', { fontSize: 11, fill: 0xFFD700 });
+  game.ui.createText(x + 130, y, '方向', { fontSize: 11, fill: 0xFFD700 });
+  game.ui.createText(x + 260, y, '触发条件', { fontSize: 11, fill: 0xFFD700 });
+  game.ui.createText(x + 560, y, '状态', { fontSize: 11, fill: 0xFFD700 });
+  y += 20;
+
+  const overview = getTransformOverview(state);
+  const rows = Math.min(overview.length, Math.floor((h - (y - 10)) / 44));
+  overview.slice(0, rows).forEach(t => {
+    const availColor = t.available ? 0x50C878 : 0x666666;
+    game.ui.createText(x, y, `${t.icon} ${t.name}`, { fontSize: 12, fill: t.available ? 0xF0E68C : 0x777777, bold: t.available });
+    game.ui.createText(x + 130, y, `${t.from} → ${t.to}`, { fontSize: 11, fill: availColor });
+    game.ui.createText(x + 260, y, t.desc, { fontSize: 10, fill: 0x999999 });
+    let status = t.available ? '✓ 条件判定中' : '— 不适用';
+    if (t.requiresFaith && !t.faithOk) status = '✗ 需先引入圣女教（圣女降临）';
+    else if (!t.available) status = t.from !== social ? '✗ 类型不符' : (inProtection(state) ? '🛡️ 保护期内' : '✗ 男比未越界');
+    game.ui.createText(x + 560, y, status, { fontSize: 11, fill: t.requiresFaith && !t.faithOk ? 0xE74C3C : availColor });
+    y += 44;
+  });
+
+  game.ui.createText(x, y + 6, '💡 story 规则：降罪仅限转型/平叛/宗教异端触发｜女儿当国必须信奉圣女教（立国约定）｜转型接受需颁布转型法典（特产页购入）', { fontSize: 11, fill: 0x888888 });
 }
 
 function _renderTribes(game, x, y, w, h) {
@@ -263,8 +335,8 @@ function _renderRecruit(game, x, y, w, h) {
 }
 
 function _renderInfluence(game, x, y, w, h) {
-  game.ui.createText(x, y, '🌍 六大帝国势力范围', { fontSize: 14, fill: 0xFFD700, bold: true }); y += 25;
-  const colors = { han: 0xDC143C, xiongnu: 0x8B4513, kushan: 0xDAA520, parthia: 0x9B59B6, rome: 0x3498DB, sassanid: 0x8B008B };
+  game.ui.createText(x, y, '🌍 六大势力范围', { fontSize: 14, fill: 0xFFD700, bold: true }); y += 25;
+  const colors = { han: 0xDC143C, xiongnu: 0x8B4513, kushan: 0xDAA520, parthia: 0x9B59B6, rome: 0x3498DB, xiqiang: 0x7D6608 };
 
   Object.entries(INFLUENCE_ZONES || {}).forEach(([id, zone]) => {
     const c = colors[id] || 0xAAAAAA;

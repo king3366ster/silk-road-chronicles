@@ -112,10 +112,17 @@ function renderNationList(game) {
       fontSize: 16, fill: nameColor, bold: isSelected
     });
 
-    // Type + Difficulty
-    const typeLabel = nType === 'tribe' ? `⛺部落(Lv${maxLvl})` : `🏰城邦(Lv${maxLvl})`;
-    game.ui.createText(x + 14, y + 34, `${typeLabel}  ${diffStars}`, {
-      fontSize: 11, fill: diffColor
+    // Type + Difficulty（story·社会类型标签）
+    const typeSymbol = nation.nationType === '父系' ? '♂' : nation.nationType === '母系' ? '♀蓝' : nation.nationType === '全女' ? '♀' : '☯';
+    const typeColor = nation.nationType === '父系' ? 0xE67E22 : nation.nationType === '母系' ? 0x9B59B6 : nation.nationType === '全女' ? 0xFF69B4 : 0xCCCCCC;
+    game.ui.createText(x + 14, y + 34, `${typeSymbol}${nation.nationType}·${nation.tier}·${nation.region}`, {
+      fontSize: 10, fill: typeColor
+    });
+    game.ui.createText(x + 14, y + 34, '', { fontSize: 10, fill: diffColor });
+
+    const lvlLabel = `${nType === 'tribe' ? `游牧(Lv${maxLvl})` : `城邦(Lv${maxLvl})`} ${diffStars}`;
+    game.ui.createText(x + 150, y + 34, lvlLabel, {
+      fontSize: 10, fill: diffColor
     });
 
     // Key stats
@@ -198,6 +205,21 @@ function renderDetailPanel(game) {
     fontSize: 12, fill: 0xBBBBBB
   });
   y += 20;
+
+  // story·制度/宗教/产业/特产（社会制度正典接入）
+  const typeColor = nation.nationType === '父系' ? 0xE67E22 : nation.nationType === '母系' ? 0x9B59B6 : nation.nationType === '全女' ? 0xFF69B4 : 0xCCCCCC;
+  game.ui.createText(panelX + 10, y, `社会类型: ${nation.nationType}国家  |  等级: ${nation.tier}`, { fontSize: 12, fill: typeColor, bold: true });
+  y += 18;
+  game.ui.createText(panelX + 10, y, `政治制度: ${nation.politicalSystem}  |  区域: ${nation.region}`, { fontSize: 11, fill: 0xBBBBBB });
+  y += 16;
+  game.ui.createText(panelX + 10, y, `宗教: ${nation.religion}  |  优势产业: ${nation.industries}`, { fontSize: 11, fill: 0xBBBBBB });
+  y += 16;
+  if (nation.nationalSpecialty) {
+    game.ui.createText(panelX + 10, y, `⭐ 国家特产: ${nation.nationalSpecialty}`, { fontSize: 11, fill: 0xFFD700, bold: true });
+  } else {
+    game.ui.createText(panelX + 10, y, `国家特产: —（以基础资源+贸易商品立国）`, { fontSize: 11, fill: 0x777777 });
+  }
+  y += 18;
 
   // Level progression
   game.ui.createText(panelX + 10, y, '等级发展:', {

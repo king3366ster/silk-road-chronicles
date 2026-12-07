@@ -1,7 +1,7 @@
 {
   "name": "silk-road-chronicles",
   "version": "1.0.0",
-  "description": "西域群英传 - Silk Road Chronicles: A strategy RPG set in the 36 Western Regions",
+  "description": "西域群英传 - Silk Road Chronicles: A strategy RPG set in the 50 Western Regions (story canon)",
   "main": "index.html",
   "scripts": {
     "dev": "vite",

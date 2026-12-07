@@ -5,12 +5,18 @@
  */
 
 const NATION_IDS = [
-  'loulan','kucha','khotan','shanshan','amazons','xiliang',
-  'karashahr','aksu','kashgar','yarkand','wusun','jumi',
-  'charklik','niya','kroran','bugur','qarqan','pishan',
-  'soche','kangju','dayuan','jieshi','tashkurgan','karghalik',
-  'keriya','charchan','wucha','tokuz','karakhoja','beshbaliq',
-  'yanqi','chumi','chumukun','gaochang'
+  // ① 天山以北（7）
+  'wusun','huje','chigu','scythians','qiemi','yulishi','danhan',
+  // ② 天山东部（7）
+  'cheshi','karakhoja','pulei','huhu','ruoshui','yiwu','beilu',
+  // ③ 北道（9）
+  'xiliang','yuezhi','kashgar','kucha','karashahr','aksu','kroran','wensu','weili',
+  // ④ 南道（9）
+  'dongnv','khotan','yarkand','shanshan','charklik','niya','jumi','pishan','xiaowan',
+  // ⑤ 葱岭（10）
+  'qingluan','dayuan','amazons','yuhe','xiuxun','wulei','lingshan','juandu','puli','yinai',
+  // ⑥ 青藏（8）
+  'yaochi','supi','xiongxiong','tangmao','faqiang','bailan','xuannu','qarqan'
 ];
 
 // Expanded name pools for 3000+ unique characters
@@ -165,31 +171,31 @@ export function generateAllCharacters() {
 
   // Special story characters (50+)
   const specialChars = [
-    { name: '丝路行者', title: '主角', gender: 'male', nation: 'loulan', rank: 'wanderer', traits: ['坚韧','聪慧'], stats: { military:40,economy:30,diplomacy:35,culture:30,charisma:50,loyalty:100 }, isPlayer: true },
-    { name: '月牙儿', title: '楼兰公主', gender: 'female', nation: 'loulan', rank: 'princess', traits: ['聪慧','温柔'], stats: { military:35,economy:60,diplomacy:80,culture:85,charisma:90,loyalty:70 } },
+    { name: '丝路行者', title: '主角', gender: 'male', nation: 'shanshan', rank: 'wanderer', traits: ['坚韧','聪慧'], stats: { military:40,economy:30,diplomacy:35,culture:30,charisma:50,loyalty:100 }, isPlayer: true },
+    { name: '月牙儿', title: '鄯善公主（原楼兰）', gender: 'female', nation: 'shanshan', rank: 'princess', traits: ['聪慧','温柔'], stats: { military:35,economy:60,diplomacy:80,culture:85,charisma:90,loyalty:70 } },
     { name: '铁木兰', title: '阿玛宗女王', gender: 'female', nation: 'amazons', rank: 'ruler', traits: ['勇猛','刚毅'], stats: { military:98,economy:35,diplomacy:25,culture:55,charisma:85,loyalty:100 } },
     { name: '织梦娘', title: '西梁女王', gender: 'female', nation: 'xiliang', rank: 'ruler', traits: ['仁慈','聪慧'], stats: { military:30,economy:85,diplomacy:90,culture:98,charisma:95,loyalty:100 } },
     { name: '玉玲珑', title: '于阗玉圣', gender: 'female', nation: 'khotan', rank: 'artisan', traits: ['灵巧','坚韧'], stats: { military:20,economy:80,diplomacy:65,culture:90,charisma:75,loyalty:50 } },
     { name: '飞天舞', title: '龟兹乐圣', gender: 'female', nation: 'kucha', rank: 'entertainer', traits: ['热情','聪慧'], stats: { military:15,economy:55,diplomacy:75,culture:98,charisma:95,loyalty:45 } },
-    { name: '银狐', title: '粟特商王', gender: 'female', nation: 'soche', rank: 'merchant', traits: ['圆滑','慷慨'], stats: { military:25,economy:98,diplomacy:85,culture:60,charisma:80,loyalty:30 } },
+    { name: '银狐', title: '青鸾女商', gender: 'female', nation: 'qingluan', rank: 'merchant', traits: ['圆滑','慷慨'], stats: { military:25,economy:98,diplomacy:85,culture:60,charisma:80,loyalty:30 } },
     { name: '天山雪', title: '乌孙公主', gender: 'female', nation: 'wusun', rank: 'princess', traits: ['勇猛','正直'], stats: { military:85,economy:40,diplomacy:55,culture:45,charisma:80,loyalty:60 } },
-    { name: '沙漠狐', title: '楼兰将军', gender: 'female', nation: 'loulan', rank: 'general', traits: ['智谋','冷酷'], stats: { military:88,economy:50,diplomacy:45,culture:35,charisma:65,loyalty:55 } },
+    { name: '沙漠狐', title: '鄯善将军', gender: 'female', nation: 'shanshan', rank: 'general', traits: ['智谋','冷酷'], stats: { military:88,economy:50,diplomacy:45,culture:35,charisma:65,loyalty:55 } },
     { name: '紫霞仙', title: '高昌法师', gender: 'female', nation: 'karakhoja', rank: 'priestess', traits: ['神秘','温柔'], stats: { military:30,economy:45,diplomacy:70,culture:95,charisma:85,loyalty:65 } },
     { name: '金刀', title: '莎车刀王', gender: 'female', nation: 'yarkand', rank: 'artisan', traits: ['刚毅','豪爽'], stats: { military:75,economy:60,diplomacy:40,culture:70,charisma:60,loyalty:50 } },
     { name: '碧眼狐', title: '疏勒商后', gender: 'female', nation: 'kashgar', rank: 'merchant', traits: ['圆滑','智谋'], stats: { military:30,economy:92,diplomacy:80,culture:55,charisma:75,loyalty:35 } },
     { name: '红莲', title: '火焰舞者', gender: 'female', nation: 'karakhoja', rank: 'dancer', traits: ['热情','叛逆'], stats: { military:45,economy:40,diplomacy:60,culture:90,charisma:88,loyalty:25 } },
     { name: '白鹿', title: '精绝祭司', gender: 'female', nation: 'niya', rank: 'priestess', traits: ['神秘','聪慧'], stats: { military:20,economy:35,diplomacy:55,culture:92,charisma:78,loyalty:70 } },
-    { name: '黑鹰', title: '突骑施首领', gender: 'female', nation: 'tokuz', rank: 'general', traits: ['勇猛','冷酷'], stats: { military:92,economy:25,diplomacy:20,culture:25,charisma:55,loyalty:40 } },
-    { name: '青鸾', title: '西梁贵妃', gender: 'female', nation: 'xiliang', rank: 'minister', traits: ['温柔','智谋'], stats: { military:15,economy:75,diplomacy:88,culture:85,charisma:90,loyalty:85 } },
+    { name: '黑鹰', title: '且弥游牧首领', gender: 'female', nation: 'qiemi', rank: 'general', traits: ['勇猛','冷酷'], stats: { military:92,economy:25,diplomacy:20,culture:25,charisma:55,loyalty:40 } },
+    { name: '青鸾仙', title: '西梁贵妃', gender: 'female', nation: 'xiliang', rank: 'minister', traits: ['温柔','智谋'], stats: { military:15,economy:75,diplomacy:88,culture:85,charisma:90,loyalty:85 } },
     { name: '烈焰', title: '阿玛宗先锋', gender: 'female', nation: 'amazons', rank: 'general', traits: ['勇猛','鲁莽'], stats: { military:95,economy:15,diplomacy:10,culture:30,charisma:60,loyalty:75 } },
     { name: '寒星', title: '阿玛宗斥候', gender: 'female', nation: 'amazons', rank: 'scout', traits: ['谨慎','聪慧'], stats: { military:80,economy:20,diplomacy:30,culture:40,charisma:55,loyalty:80 } },
     { name: '流云', title: '西梁织女', gender: 'female', nation: 'xiliang', rank: 'weaver', traits: ['灵巧','温柔'], stats: { military:5,economy:70,diplomacy:55,culture:90,charisma:75,loyalty:90 } },
     { name: '春华', title: '西梁医圣', gender: 'female', nation: 'xiliang', rank: 'healer', traits: ['仁慈','聪慧'], stats: { military:5,economy:50,diplomacy:65,culture:95,charisma:80,loyalty:95 } },
     { name: '墨玉', title: '疏勒剑圣', gender: 'male', nation: 'kashgar', rank: 'general', traits: ['刚毅','沉默'], stats: { military:93,economy:30,diplomacy:25,culture:50,charisma:60,loyalty:65 } },
-    { name: '苍狼', title: '康居可汗', gender: 'male', nation: 'kangju', rank: 'ruler', traits: ['勇猛','豪爽'], stats: { military:90,economy:40,diplomacy:30,culture:25,charisma:75,loyalty:100 } },
+    { name: '苍狼', title: '呼揭大汗', gender: 'male', nation: 'huje', rank: 'ruler', traits: ['勇猛','豪爽'], stats: { military:90,economy:40,diplomacy:30,culture:25,charisma:75,loyalty:100 } },
     { name: '风行者', title: '大宛骑神', gender: 'male', nation: 'dayuan', rank: 'general', traits: ['果断','勇猛'], stats: { military:92,economy:35,diplomacy:40,culture:30,charisma:70,loyalty:60 } },
-    { name: '张骞', title: '博望侯', gender: 'male', nation: 'loulan', rank: 'diplomat', traits: ['坚韧','聪慧'], stats: { military:40,economy:70,diplomacy:95,culture:80,charisma:85,loyalty:95 } },
-    { name: '班超', title: '定远侯', gender: 'male', nation: 'loulan', rank: 'general', traits: ['果断','智谋'], stats: { military:85,economy:60,diplomacy:90,culture:70,charisma:80,loyalty:90 } },
+    { name: '张骞', title: '博望侯', gender: 'male', nation: 'shanshan', rank: 'diplomat', traits: ['坚韧','聪慧'], stats: { military:40,economy:70,diplomacy:95,culture:80,charisma:85,loyalty:95 } },
+    { name: '班超', title: '定远侯', gender: 'male', nation: 'shanshan', rank: 'general', traits: ['果断','智谋'], stats: { military:85,economy:60,diplomacy:90,culture:70,charisma:80,loyalty:90 } },
   ];
 
   specialChars.forEach((sc, i) => {
